@@ -1,0 +1,80 @@
+spring:
+  application:
+    name: api-gateway
+  codec:
+    max-in-memory-size: 52428800
+  cloud:
+    gateway:
+      default-filters:
+        - name: RequestSize
+          args:
+            maxSize: 52428800
+      routes:
+        - id: auth-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=0
+
+        - id: academic-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/academic/**
+          filters:
+            - StripPrefix=0
+
+        - id: grade-service-ws
+          uri: ws://localhost:8083
+          predicates:
+            - Path=/api/grades/ws/**
+          filters:
+            - RewritePath=/api/grades/ws/(?<segment>.*), /ws/${segment}
+
+        - id: grade-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/grades/**, /api/appeals/**
+          filters:
+            - StripPrefix=0
+
+        - id: material-service
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/materials/**
+          filters:
+            - StripPrefix=0
+
+        - id: notification-service
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/notifications/**
+          filters:
+            - StripPrefix=0
+
+        - id: exam-service
+          uri: http://localhost:8086
+          predicates:
+            - Path=/api/exams/**
+          filters:
+            - StripPrefix=0
+
+server:
+  port: 8080
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: Auth
+        url: /api/auth/v3/api-docs
+      - name: Academic
+        url: /api/academic/v3/api-docs
+      - name: Grade
+        url: /api/grades/v3/api-docs
+      - name: Material
+        url: /api/materials/v3/api-docs
+      - name: Notification
+        url: /api/notifications/v3/api-docs
+      - name: Exam
+        url: /api/exams/v3/api-docs
